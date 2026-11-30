@@ -25,6 +25,7 @@ class SchoolCard extends StatelessWidget {
     final titleStyle = textTheme.titleLarge?.copyWith(
       fontFamily: 'PF Handbook Pro',
       fontWeight: FontWeight.w500,
+      decoration: TextDecoration.underline,
       fontSize: 20,
       color: const Color(0xFF535353),
     );

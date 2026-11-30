@@ -14,4 +14,13 @@ class BoardMember {
     this.description,
     required this.imageUrl,
   });
+
+  factory BoardMember.fromJson(Map<String, dynamic> json) => BoardMember(
+    role: json['role'] ?? '',
+    name: json['name'] ?? '',
+    email: json['email'] ?? '',
+    phoneNumber: json['phoneNumber'] ?? '',
+    description: json['description'],
+    imageUrl: json['imageUrl'] ?? '',
+  );
 }

@@ -27,6 +27,7 @@ class School{
   
 
 
+
   School({
     required this.name, 
     required this.address, 
@@ -50,4 +51,30 @@ class School{
     required this.longitude,
   }) : isGrundskole = levelEnd != '3.G',
        isGymnasial = levelStart == '1.G' || levelEnd == '3.G';
+
+
+
+
+  factory School.fromJson(Map<String, dynamic> json) => School(
+    name: json['name'] as String,
+    address: json['address'] as String,
+    zipCode: json['zipCode'] as int,
+    city: json['city'] as String,
+    region: json['region'] as String,
+    phoneNumber: json['phoneNumber'] as String,
+    yearFounded: json['yearFounded'] as int,
+    website: json['website'] as String,
+    email: json['email'] as String,
+    numberOfClasses: json['numberOfClasses'] as int,
+    levelStart: json['levelStart'] as String,
+    levelEnd: json['levelEnd'] as String,
+    classQuota: json['classQuota'] as String,
+    numberOfStudents: json['numberOfStudents'] as int,
+    numberOfStudentsInSFO: json['numberOfStudentsInSFO'] as int?,
+    titleText: json['titleText'] as String?,
+    descriptionText: json['descriptionText'] as String?,
+    imageUrl: json['imageUrl'] as String?,
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+  );
 }

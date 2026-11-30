@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:hovedopgave_flutter_app/services/api_service.dart';
+// Widgets
+import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
+import 'package:hovedopgave_flutter_app/widgets/filter_sheet.dart';
+import 'package:hovedopgave_flutter_app/widgets/map.dart';
+import 'package:hovedopgave_flutter_app/widgets/school_card.dart';
+// Screens
+import 'package:hovedopgave_flutter_app/screen/school_details_screen.dart';
 import 'package:hovedopgave_flutter_app/screen/about_us_screen.dart';
 import 'package:hovedopgave_flutter_app/screen/board_screen.dart';
 import 'package:hovedopgave_flutter_app/screen/secretariat_screen.dart';
-import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
+// Models
+import 'package:hovedopgave_flutter_app/models/boardmember_model.dart';
+import 'package:hovedopgave_flutter_app/models/secretary_model.dart';
+import 'package:hovedopgave_flutter_app/models/employee_model.dart';
 import 'package:hovedopgave_flutter_app/models/school_model.dart';
-import 'package:hovedopgave_flutter_app/widgets/school_card.dart';
-import 'package:hovedopgave_flutter_app/screen/school_details_screen.dart';
-import 'package:hovedopgave_flutter_app/widgets/filter_sheet.dart';
-import 'package:hovedopgave_flutter_app/data/mock_schools.dart';
-import 'package:hovedopgave_flutter_app/widgets/map.dart';
 
 void main() {
   runApp(DevicePreview(builder: (context) => const MyApp()));
@@ -18,7 +24,7 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  // This widget is the root of the application.
   @override
   Widget build(BuildContext context) {
     final theme = ThemeData(fontFamily: 'Segoe UI');
@@ -82,6 +88,38 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// Keeps the search bar and filter button pinned while the map scrolls away.
+class _SearchFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _SearchFilterHeaderDelegate({required this.child});
+
+  final Widget child;
+
+  // A fixed height prevents the pinned header from shrinking as the page scrolls.
+  @override
+  double get minExtent => 88;
+
+  @override
+  double get maxExtent => 88;
+
+  // Adds a background so scrolling school cards do not show through the header.
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      elevation: overlapsContent ? 2 : 0,
+      child: child,
+    );
+  }
+
+  // Rebuilds the header when the sliver supplies an updated delegate.
+  @override
+  bool shouldRebuild(_SearchFilterHeaderDelegate oldDelegate) => true;
+}
+
 class MyHomePage extends StatefulWidget {
   const MyHomePage({
     super.key,
@@ -99,6 +137,16 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final ApiService _apiService = ApiService();
+
+  List<School> schools = [];
+  List<BoardMember> boardMembers = [];
+  List<Employee> employees = [];
+  List<Secretary> secretaries = [];
+
+  bool isLoading = true;
+  String? errorMessage;
+
   // Stores the current search and filter values.
   // They start empty/default when the page is opened.
   String searchQuery = '';
@@ -112,7 +160,33 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     isGrundskole = widget.initialGrundskole;
     isGymnasial = widget.initialGymnasial;
+    _loadAllData();
   }
+
+  Future<void> _loadAllData() async {
+    try {
+      final results = await Future.wait([
+        _apiService.getSchools(),
+        _apiService.getBoardMembers(),
+        _apiService.getEmployees(),
+        _apiService.getSecretaries(),
+      ]);
+
+      setState(() {
+        schools = results as List<School>;
+        boardMembers = results as List<BoardMember>;
+        employees = results as List<Employee>;
+        secretaries = results as List<Secretary>;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+      debugPrint('API Error: $e');
+    }
+  }  
 
   // Adds or removes a region from the selected region filters.
   void _setRegionSelected(String region, bool selected) {
@@ -134,10 +208,18 @@ class _MyHomePageState extends State<MyHomePage> {
       postalCodeRange = const RangeValues(1000, 9999);
     });
   }
-
+  
   // This method is rerun every time setState is called, for instance as done
   @override
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
+    Widget bodyContent;
+    if (isLoading) {
+      bodyContent = const Center(child: CircularProgressIndicator());
+    } else if (errorMessage != null) {
+      bodyContent = Center(child: Text('Error: $errorMessage'));
+    }
+    
     // only active when exactly one of the options is selected.
     //If both are selected or both are unselected, all school types should be shown.
     final hasSchoolTypeFilter = isGrundskole != isGymnasial;
@@ -308,36 +390,4 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
     );
   }
-}
-
-// Keeps the search bar and filter button pinned while the map scrolls away.
-class _SearchFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const _SearchFilterHeaderDelegate({required this.child});
-
-  final Widget child;
-
-  // A fixed height prevents the pinned header from shrinking as the page scrolls.
-  @override
-  double get minExtent => 88;
-
-  @override
-  double get maxExtent => 88;
-
-  // Adds a background so scrolling school cards do not show through the header.
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Material(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      elevation: overlapsContent ? 2 : 0,
-      child: child,
-    );
-  }
-
-  // Rebuilds the header when the sliver supplies an updated delegate.
-  @override
-  bool shouldRebuild(_SearchFilterHeaderDelegate oldDelegate) => true;
 }

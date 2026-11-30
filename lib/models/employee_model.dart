@@ -18,4 +18,15 @@ class Employee{
     this.other,
     this.imageUrl,
   });
+
+  factory Employee.fromJson(Map<String, dynamic> json) => Employee(
+    role: json['role'] as String,
+    name: json['name'] as String,
+    email: json['email'] as String?,
+    phoneNumber: json['phoneNumber'] as String?,
+    yearAppointed: json['yearAppointed'] as int?,
+    yearEmployed: json['yearEmployed'] as int?,
+    other: json['other'] as String?,
+    imageUrl: json['imageUrl'] as String?,
+  );
 }
