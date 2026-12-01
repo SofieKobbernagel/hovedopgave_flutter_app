@@ -12,28 +12,34 @@ class SchoolDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String website = school.website.trim();
-    //check if the website starts with "http://" or "https://",
-    //if not, add "https://" to the beginning of the website so link works
-    final websiteUrl = Uri.parse(
-      website.startsWith(RegExp(r'^https?://', caseSensitive: false))
-          ? website
-          : 'https://$website',
-    );
+  
+        final website = school.website?.trim();
+      //check if the website starts with "http://" or "https://",
+      //if not, add "https://" to the beginning of the website so link works
+        final Uri? websiteUrl = website == null || website.isEmpty
+          ? null
+          : Uri.parse(
+          website.startsWith(RegExp(r'^https?://', caseSensitive: false))
+              ? website
+              : 'https://$website',
+        );
+      
+    
     return AppShell(
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              school.name,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF535353),
-                  ),
-            ),
-
+            if(school.name != null)
+              Text(
+                school.name!,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF535353),
+                    ),
+              ),
+            
             if (school.imageUrl != null) ...[
               const SizedBox(height: 16),
               Center(
@@ -46,22 +52,27 @@ class SchoolDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
             ],
+
             const SizedBox(height: 16),
 
-            Text(school.address),
+            if(school.address != null && school.zipCode != null && school.city != null && school.phoneNumber != null && school.yearFounded != null && school.website != null && school.email != null)
+            Text(school.address!),
             Text('${school.zipCode} ${school.city}'),
             Text('Tlf. ${school.phoneNumber}'),
             Text('Grundlagt ${school.yearFounded}'),
             InkWell(
               onTap: () async {
-                await launchUrl(websiteUrl);
+                if (websiteUrl != null) {
+                  await launchUrl(websiteUrl);
+                }
               },
               child: Text(
-                school.website,
+                school.website ?? '',
                 style: const TextStyle(color: Color(0xFFC00000)),
               ),
             ),
-            Text(school.email),
+            if(school.email != null && school.email!.isNotEmpty)
+              Text(school.email!),
             const SizedBox(height: 16),
             
             Text('Klassetrin: ${school.levelStart} - ${school.levelEnd} klasse'),

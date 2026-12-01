@@ -240,12 +240,14 @@ class _MyHomePageState extends State<MyHomePage> {
       final matchesRegion =
           selectedRegions.isEmpty || selectedRegions.contains(school.region);
       // Checks if school's zip code falls within the selected postal code range
+        final zipCode = school.zipCode;
       final matchesPostalCode =
-          school.zipCode >= postalCodeRange.start &&
-          school.zipCode <= postalCodeRange.end;
+          zipCode != null &&
+          zipCode >= postalCodeRange.start &&
+          zipCode <= postalCodeRange.end;
       // Search matches when the school's name contains the text
       // entered in the search bar (case-insensitive)
-      final matchesSearch = school.name.toLowerCase().contains(
+      final matchesSearch = school.name!.toLowerCase().contains(
         searchQuery.toLowerCase(),
       );
 
@@ -258,7 +260,7 @@ class _MyHomePageState extends State<MyHomePage> {
     }).toList();
     //sort the filtered schools alphabetically by name
     filteredSchools.sort(
-      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      (a, b) => a.name!.toLowerCase().compareTo(b.name!.toLowerCase()),
     );
 
     return AppShell(

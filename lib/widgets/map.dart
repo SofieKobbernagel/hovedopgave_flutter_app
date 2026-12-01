@@ -18,6 +18,10 @@ class SchoolMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final schoolsWithCoordinates = schools.where(
+      (school) => school.latitude != null && school.longitude != null,
+    );
+
     return FlutterMap(
       options: MapOptions(
         //start settings
@@ -36,19 +40,20 @@ class SchoolMap extends StatelessWidget {
         ),
         MarkerClusterLayerWidget(
           options: MarkerClusterLayerOptions(
-            maxClusterRadius: 50, //distance from other markers before forming cluster
+            maxClusterRadius:
+                50, //distance from other markers before forming cluster
             size: const Size(44, 44), //size of cluster
             maxZoom: 18,
             disableClusteringAtZoom: 16,
             markerChildBehavior: true,
-            markers: schools.map((school) {
+            markers: schoolsWithCoordinates.map((school) {
               return Marker(
-                point: LatLng(school.latitude, school.longitude),
+                point: LatLng(school.latitude!, school.longitude!),
                 width: 40,
                 height: 40,
                 child: IconButton(
                   padding: EdgeInsets.zero,
-                  tooltip: school.name, //shows name when you hover 
+                  tooltip: school.name, //shows name when you hover
                   onPressed: () {
                     showDialog<void>(
                       context: context,

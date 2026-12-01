@@ -30,7 +30,7 @@ class SchoolCard extends StatelessWidget {
       color: const Color(0xFF535353),
     );
 
-    String website = school.website.trim();
+    String website = school.website?.trim() ?? '';
     //check if the website starts with "http://" or "https://",
     //if not, add "https://" to the beginning of the website so link works
     final websiteUrl = Uri.parse(
@@ -52,7 +52,7 @@ class SchoolCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(school.name, style: titleStyle)),
+                  Expanded(child: Text(school.name!, style: titleStyle)),
                   ?trailing,
                 ],
               ),
@@ -60,7 +60,7 @@ class SchoolCard extends StatelessWidget {
                 color: Color.fromRGBO(188, 49, 43, 1),
                 //evt. thickness
               ),
-              Text(school.address, style: cardTextStyle),
+              Text(school.address!, style: cardTextStyle),
               const SizedBox(
                 height: 8,
               ), //adds space between the address and the zip code/city
@@ -74,7 +74,7 @@ class SchoolCard extends StatelessWidget {
                   await launchUrl(websiteUrl);
                 },
                 child: Text(
-                  school.website,
+                  school.website ?? '',
                   style: const TextStyle(color: Color(0xFFC00000)),
                 ),
               ),

@@ -7,7 +7,9 @@ class BoardMemberCard extends StatelessWidget {
   final BoardMember boardMember;
 
   //constructor
-  const BoardMemberCard({super.key, required this.boardMember});
+  const BoardMemberCard({
+    super.key, 
+    required this.boardMember});
 
   @override
   Widget build(BuildContext context) {
