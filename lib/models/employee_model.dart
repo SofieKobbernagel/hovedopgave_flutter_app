@@ -20,13 +20,13 @@ class Employee{
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) => Employee(
-    role: json['role'] as String,
+    role: json['role']?['roleName'] as String,
     name: json['name'] as String,
     email: json['email'] as String?,
     phoneNumber: json['phoneNumber'] as String?,
     yearAppointed: json['yearAppointed'] as int?,
     yearEmployed: json['yearEmployed'] as int?,
-    other: json['other'] as String?,
+    other: json['description'] as String?,
     imageUrl: json['imageUrl'] as String?,
   );
 }

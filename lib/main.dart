@@ -168,15 +168,18 @@ class _MyHomePageState extends State<MyHomePage> {
       final results = await Future.wait([
         _apiService.getSchools(),
         _apiService.getBoardMembers(),
-        _apiService.getEmployees(),
         _apiService.getSecretaries(),
       ]);
 
+      final schoolsResult = results[0] as List<School>;
+      final boardResult = results[1] as List<BoardMember>;
+      final secretaryResult = results[2] as List<Secretary>;
+
       setState(() {
-        schools = results as List<School>;
-        boardMembers = results as List<BoardMember>;
-        employees = results as List<Employee>;
-        secretaries = results as List<Secretary>;
+        schools = schoolsResult;
+        boardMembers = boardResult;
+        secretaries = secretaryResult;
+        
         isLoading = false;
       });
     } catch (e) {

@@ -1,10 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
 import 'package:hovedopgave_flutter_app/models/boardmember_model.dart';
+import 'package:hovedopgave_flutter_app/services/api_service.dart';
 import 'package:hovedopgave_flutter_app/widgets/boardmember_card.dart';
 
-class BoardScreen extends StatelessWidget {
+class BoardScreen extends StatefulWidget {
   const BoardScreen({super.key});
+
+  @override
+  State<BoardScreen> createState() => _BoardScreenState();
+}
+
+class _BoardScreenState extends State<BoardScreen> {
+  final ApiService _apiService = ApiService();
+
+  List<BoardMember> boardMembers = [];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBoardMembers();
+  }
+
+  Future<void> _loadBoardMembers() async {
+    try {
+      final result = await _apiService.getBoardMembers();
+      if (!mounted) return;
+
+      setState(() {
+        boardMembers = result;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+      debugPrint('API Error: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,56 +56,29 @@ class BoardScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontSize: 20, fontWeight: FontWeight.w300),
             ),
-            SizedBox(height: 16),
-
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: boardMembers.length,
-              itemBuilder: (context, index) {
-                final boardMember = boardMembers[index];
-                return BoardMemberCard(boardMember: boardMember);
-              },
-            ),
+            const SizedBox(height: 16),
+            if (isLoading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(),
+              )
+            else if (errorMessage != null)
+              Text('Error: $errorMessage')
+            else if (boardMembers.isEmpty)
+              const Text('Ingen bestyrelsesmedlemmer fundet.')
+            else
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: boardMembers.length,
+                itemBuilder: (context, index) {
+                  final boardMember = boardMembers[index];
+                  return BoardMemberCard(boardMember: boardMember);
+                },
+              ),
           ],
         ),
       ),
     );
   }
 }
-
-// Mockdata
-final boardMembers = [
-  BoardMember(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Board Member 1',
-    role: 'Bestyrelsesmedarbejder',
-    email: 'bm1@privateskoler.dk',
-    phoneNumber: '40 01 01 01',
-    description: 'Bestyrelsesformand',
-  ),
-  BoardMember(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Board Member 2',
-    role: 'Bestyrelsesmedarbejder',
-    email: 'bm2@privateskoler.dk',
-    phoneNumber: '40 01 01 02',
-    description: 'Bestyrelsesnæstformand',
-  ),
-  BoardMember(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Board Member 3',
-    role: 'Bestyrelsesmedarbejder',
-    email: 'bm3@privateskoler.dk',
-    phoneNumber: '40 01 01 03',
-    description: 'Bestyrelsesmedlem',
-  ),
-  BoardMember(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Board Member 4',
-    role: 'Bestyrelsesmedarbejder',
-    email: 'bm4@privateskoler.dk',
-    phoneNumber: '40 01 01 04',
-    description: 'Bestyrelsesmedlem',
-  ),
-];

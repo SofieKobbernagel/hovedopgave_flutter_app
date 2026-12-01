@@ -33,12 +33,20 @@ class SecretaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Profile Picture
-            Image.network(
-              secretary.imageUrl,
-              width: 100,
-              height: 120,
-              fit: BoxFit.cover,
-            ),
+            if (secretary.imageUrl != null && secretary.imageUrl!.isNotEmpty)
+              Image.network(
+                secretary.imageUrl!,
+                width: 100,
+                height: 120,
+                fit: BoxFit.cover,
+              )
+            else
+              Container(
+                width: 100,
+                height: 120,
+                color: Colors.grey[300],
+                child: const Icon(Icons.person, size: 50, color: Colors.white),
+              ),
             const SizedBox(width: 12),
 
             // 2. Vertical Red Divider
@@ -64,14 +72,17 @@ class SecretaryCard extends StatelessWidget {
                   const Divider(
                     color: Color(0xFFE5E5E5),
                   ),
-                  Text(
-                    secretary.email,
-                    style: textStyle,
-                  ),
-                  Text(
-                    secretary.phoneNumber,
-                    style: textStyle,
-                  ),
+                  
+                  if (secretary.email != null && secretary.email!.isNotEmpty)
+                    Text(
+                      secretary.email!,
+                      style: textStyle,
+                    ),
+                  if (secretary.phoneNumber != null && secretary.phoneNumber!.isNotEmpty)
+                    Text(
+                      secretary.phoneNumber!,
+                      style: textStyle,
+                    ),
                   Text(
                     secretary.responsibilityArea ?? '',
                     style: textStyle,

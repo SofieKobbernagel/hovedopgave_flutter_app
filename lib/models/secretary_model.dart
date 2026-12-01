@@ -1,26 +1,26 @@
 class Secretary {
   String role;
   String name;
-  String email;
-  String phoneNumber;
+  String? email;
+  String? phoneNumber;
   String? responsibilityArea;
-  String imageUrl;
+  String? imageUrl;
 
   Secretary({
     required this.role,
     required this.name,
-    required this.email,
-    required this.phoneNumber,
+    this.email,
+    this.phoneNumber,
     this.responsibilityArea,
-    required this.imageUrl,
+    this.imageUrl,
   });
 
   factory Secretary.fromJson(Map<String, dynamic> json) => Secretary(
-    role: json['role'] as String,
+    role: json['role']['roleName'] as String,
     name: json['name'] as String,
-    email: json['email'] as String,
-    phoneNumber: json['phoneNumber'] as String,
-    responsibilityArea: json['responsibilityArea'] as String?,
-    imageUrl: json['imageUrl'] as String,
+    email: json['email'] as String?,
+    phoneNumber: json['phone'] as String?,
+    responsibilityArea: json['description'] as String?,
+    imageUrl: json['profilePic'] as String?,
   );
 }

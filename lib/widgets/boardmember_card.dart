@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/models/boardmember_model.dart';
 
@@ -5,10 +7,7 @@ class BoardMemberCard extends StatelessWidget {
   final BoardMember boardMember;
 
   //constructor
-  const BoardMemberCard({
-    super.key,
-    required this.boardMember,
-  });
+  const BoardMemberCard({super.key, required this.boardMember});
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +32,20 @@ class BoardMemberCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Profile Picture
-            Image.network(
-              boardMember.imageUrl,
-              width: 100,
-              height: 120,
-              fit: BoxFit.cover,
-            ),
+            if (boardMember.imageUrl != null && boardMember.imageUrl!.isNotEmpty)
+              Image.network(
+                boardMember.imageUrl!,
+                width: 100,
+                height: 120,
+                fit: BoxFit.cover,
+              )
+            else
+              Container(
+                width: 100,
+                height: 120,
+                color: Colors.grey[300],
+                child: const Icon(Icons.person, size: 50, color: Colors.white),
+              ),
             const SizedBox(width: 12),
 
             // 2. Vertical Red Divider
@@ -64,18 +71,21 @@ class BoardMemberCard extends StatelessWidget {
                   const Divider(
                     color: Color(0xFFE5E5E5),
                   ),
-                  Text(
-                    boardMember.email,
-                    style: textStyle,
-                  ),
-                  Text(
-                    boardMember.phoneNumber,
-                    style: textStyle,
-                  ),
-                  Text(
-                    boardMember.description ?? '',
-                    style: textStyle,
-                  ),
+                  if (boardMember.email != null && boardMember.email!.isNotEmpty)
+                    Text(
+                      boardMember.email!,
+                      style: textStyle,
+                    ),
+                  if (boardMember.phoneNumber != null && boardMember.phoneNumber!.isNotEmpty)
+                    Text(
+                      boardMember.phoneNumber!,
+                      style: textStyle,
+                    ),
+                  if (boardMember.description != null && boardMember.description!.isNotEmpty)
+                    Text(
+                      boardMember.description!,
+                      style: textStyle,
+                    ),
                 ],
               ),
             ),
