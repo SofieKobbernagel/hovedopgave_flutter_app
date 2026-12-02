@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/models/secretary_model.dart';
+import 'package:hovedopgave_flutter_app/widgets/placeholder_image.dart';
 import 'dart:convert';
 class SecretaryCard extends StatelessWidget {
   final Secretary secretary;
@@ -12,7 +13,7 @@ class SecretaryCard extends StatelessWidget {
  Widget buildProfileImage() {
     try {
       if (secretary.imageUrl == null || secretary.imageUrl!.isEmpty) {
-        return _placeholder();
+        return placeholder(100, 120);
       }
 
       final bytes = base64Decode(secretary.imageUrl!);
@@ -22,21 +23,13 @@ class SecretaryCard extends StatelessWidget {
         width: 100,
         height: 120,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, __, ___) => placeholder(100, 120),
       );
     } catch (_) {
-      return _placeholder();
+      return placeholder(100, 120);
     }
   }
 
-  Widget _placeholder() {
-    return Container(
-      width: 100,
-      height: 120,
-      color: Colors.grey[300],
-      child: const Icon(Icons.person, size: 50, color: Colors.white),
-    );
-  }
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;

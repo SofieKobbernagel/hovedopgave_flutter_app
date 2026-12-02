@@ -1,7 +1,7 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/models/boardmember_model.dart';
+import 'package:hovedopgave_flutter_app/widgets/placeholder_image.dart';
 
 class BoardMemberCard extends StatelessWidget {
   final BoardMember boardMember;
@@ -12,7 +12,7 @@ class BoardMemberCard extends StatelessWidget {
   Widget buildProfileImage() {
     try {
       if (boardMember.imageUrl == null || boardMember.imageUrl!.isEmpty) {
-        return _placeholder();
+        return placeholder(120, 100);
       }
 
       final bytes = base64Decode(boardMember.imageUrl!);
@@ -22,20 +22,11 @@ class BoardMemberCard extends StatelessWidget {
         width: 100,
         height: 120,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, __, ___) => placeholder(120, 100),
       );
     } catch (_) {
-      return _placeholder();
+      return placeholder(120, 100);
     }
-  }
-
-  Widget _placeholder() {
-    return Container(
-      width: 100,
-      height: 120,
-      color: Colors.grey[300],
-      child: const Icon(Icons.person, size: 50, color: Colors.white),
-    );
   }
 
   @override

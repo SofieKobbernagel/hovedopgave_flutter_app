@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '/models/school_model.dart';
 import '/models/boardmember_model.dart';
 import '/models/secretary_model.dart';
+import '/models/employee_model.dart';
+import '/models/school_model.dart';
 
 class ApiService {
   static const String baseUrl = 'https://localhost:7240/api';
@@ -25,6 +26,7 @@ class ApiService {
   }
 
   Future<List<School>> getSchools() => _getList('schools', School.fromJson);
+  Future<List<Employee>> getEmployees() => _getList('employees', Employee.fromJson);
   Future<List<BoardMember>> getBoardMembers() => _getList('board', BoardMember.fromJson);
   Future<List<Secretary>> getSecretariat() => _getList('secretariat', Secretary.fromJson);
 }

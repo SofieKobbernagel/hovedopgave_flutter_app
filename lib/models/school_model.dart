@@ -2,6 +2,7 @@ class School{
 // final means the value can only be assigned once when the object is created.
 // The value cannot be changed through this School object, but a new School
 // object with updated values can be loaded from the database.
+  final int schoolId;
   final String? name;
   final String? address;
   final int? zipCode;
@@ -29,6 +30,7 @@ class School{
 
 
   School({
+    required this.schoolId,
     this.name, 
     this.address, 
     this.zipCode, 
@@ -56,6 +58,7 @@ class School{
 
 
   factory School.fromJson(Map<String, dynamic> json) => School(
+    schoolId: json['id'] as int,
     name: json['navn']?['schoolName']as String?,
     address: json['address'] as String?,
     zipCode: json['zipCode'] as int?,

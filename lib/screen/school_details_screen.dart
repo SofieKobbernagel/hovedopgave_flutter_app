@@ -1,30 +1,88 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
 import 'package:hovedopgave_flutter_app/models/school_model.dart';
 import 'package:hovedopgave_flutter_app/models/employee_model.dart';
 import 'package:hovedopgave_flutter_app/widgets/employee_card.dart';
+import 'package:hovedopgave_flutter_app/services/api_service.dart';
+import 'package:hovedopgave_flutter_app/widgets/placeholder_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SchoolDetailsScreen extends StatelessWidget {
+class SchoolDetailsScreen extends StatefulWidget {
   final School school;
-
   const SchoolDetailsScreen({super.key, required this.school});
+  
+  @override
+  State<SchoolDetailsScreen> createState() => _SchoolDetailsScreenState();
+}
+
+class _SchoolDetailsScreenState extends State<SchoolDetailsScreen> {
+  final ApiService _apiService = ApiService();
+
+  List<Employee> employeeMembers = [];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEmployees();
+  }
+  
+  Future<void> _loadEmployees() async {
+    try {
+      final result = await _apiService.getEmployees();
+      if (!mounted) return;
+
+      setState(() {
+        employeeMembers = result.where((e) => e.schoolId == widget.school.schoolId).toList();
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+      debugPrint('API Error: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-  
-        final website = school.website?.trim();
-      //check if the website starts with "http://" or "https://",
-      //if not, add "https://" to the beginning of the website so link works
-        final Uri? websiteUrl = website == null || website.isEmpty
-          ? null
-          : Uri.parse(
-          website.startsWith(RegExp(r'^https?://', caseSensitive: false))
-              ? website
-              : 'https://$website',
-        );
-      
-    
+    final school = widget.school;
+    final website = school.website?.trim();
+    //check if the website starts with "http://" or "https://",
+    //if not, add "https://" to the beginning of the website so link works
+    final Uri? websiteUrl = website == null || website.isEmpty
+      ? null
+      : Uri.parse(
+      website.startsWith(RegExp(r'^https?://', caseSensitive: false))
+          ? website
+          : 'https://$website',
+    );
+
+    Widget buildProfileImage() {
+    try {
+      if (school.imageUrl == null || school.imageUrl!.isEmpty) {
+        return placeholder(200, 200);
+      }
+
+      final bytes = base64Decode(school.imageUrl!);
+
+      return Image.memory(
+        bytes,
+        width: 200,
+        height: 200,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => placeholder(200, 200),
+      );
+    } catch (_) {
+      return placeholder(200, 200 );
+    }
+  }
+
     return AppShell(
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -40,19 +98,7 @@ class SchoolDetailsScreen extends StatelessWidget {
                     ),
               ),
             
-            if (school.imageUrl != null) ...[
-              const SizedBox(height: 16),
-              Center(
-                child: Image.network(
-                  school.imageUrl!,
-                  width: 200,
-                  height: 200,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
+            buildProfileImage(),
             const SizedBox(height: 16),
 
             if(school.address != null && school.zipCode != null && school.city != null && school.phoneNumber != null && school.yearFounded != null && school.website != null && school.email != null)
@@ -120,40 +166,3 @@ class SchoolDetailsScreen extends StatelessWidget {
     );
   }
 }
-
-// Mockdata
-final employeeMembers = [
-  Employee(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Ågon Ledelsen',
-    role: 'Skoleleder',
-    email: 'ÅL@privateskoler.dk',
-    yearAppointed: 2010,
-    yearEmployed: 2005,
-  ),
-    Employee(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Vicki Bertelsen',
-    role: 'Viceskoleleder',
-    email: 'VB@privateskoler.dk',
-    phoneNumber: '01 01 01 02',
-    yearEmployed: 2008,
-  ),
-    Employee(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Sofus Kindergaard',
-    role: 'SFO-Leder',
-    email: 'SK@privateskoler.dk',
-    phoneNumber: '01 01 01 03',
-    yearAppointed: 2018,
-    yearEmployed: 2013,
-    other: 'Ansvarlig for SFO og fritidsaktiviteter',
-  ),
-  Employee(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Betina Fore',
-    role: 'Bestyrelsesformand',
-    email: 'BF@privateskoler.dk',
-    phoneNumber: '01 01 01 04',
-  ),
-];

@@ -3,6 +3,7 @@ import 'package:hovedopgave_flutter_app/models/school_model.dart';
 //mockdata DELETE later
 final schools = [
   School(
+    schoolId: 1,
     name: 'Allerød Privatskole',
     address: 'Sortemosevej 15',
     zipCode: 3450,
@@ -27,6 +28,7 @@ final schools = [
   ),
 
   School(
+    schoolId: 2,
     name: 'Amager Privatskole',
     address: 'Hornevej 1',
     zipCode: 2770,
@@ -48,6 +50,7 @@ final schools = [
   ),
 
   School(
+    schoolId: 14,
     name: 'Borup Privatskole',
     address: 'Skolevej 5',
     zipCode: 4140,
@@ -68,6 +71,7 @@ final schools = [
   ),
 
   School(
+    schoolId: 15,
     name: 'Aalborg Privatskole',
     address: 'Privatskolevej 10',
     zipCode: 9000,
@@ -90,6 +94,7 @@ final schools = [
     longitude: 9.947832886661635,
   ),
   School(
+    schoolId: 16,
     name: 'Københavns private gymnasium',
     address: 'skolevej 4',
     zipCode: 2000,
