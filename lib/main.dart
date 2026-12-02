@@ -168,7 +168,7 @@ class _MyHomePageState extends State<MyHomePage> {
       final results = await Future.wait([
         _apiService.getSchools(),
         _apiService.getBoardMembers(),
-        _apiService.getSecretaries(),
+        _apiService.getSecretariat(),
       ]);
 
       final schoolsResult = results[0] as List<School>;

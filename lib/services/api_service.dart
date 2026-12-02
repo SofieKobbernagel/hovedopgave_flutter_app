@@ -26,5 +26,5 @@ class ApiService {
 
   Future<List<School>> getSchools() => _getList('schools', School.fromJson);
   Future<List<BoardMember>> getBoardMembers() => _getList('board', BoardMember.fromJson);
-  Future<List<Secretary>> getSecretaries() => _getList('secretariat', Secretary.fromJson);
+  Future<List<Secretary>> getSecretariat() => _getList('secretariat', Secretary.fromJson);
 }

@@ -2,10 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
 import 'package:hovedopgave_flutter_app/models/secretary_model.dart';
 import 'package:hovedopgave_flutter_app/widgets/secretary_card.dart';
+import 'package:hovedopgave_flutter_app/services/api_service.dart';
 
-class SecretariatScreen extends StatelessWidget {
+class SecretariatScreen extends StatefulWidget {
   const SecretariatScreen({super.key});
 
+  @override
+  State<SecretariatScreen> createState() => _SecretariatScreenState();
+}
+class _SecretariatScreenState extends State<SecretariatScreen> {
+  final ApiService _apiService = ApiService();
+
+  List<Secretary> secretariatMembers = [];
+  bool isLoading = true;
+  String? errorMessage;
+  @override
+  void initState() {
+    super.initState();
+    _loadSecretariatMembers();
+  }
+
+  Future<void> _loadSecretariatMembers() async {
+    try {
+      final result = await _apiService.getSecretariat();
+      if (!mounted) return;
+
+      setState(() {
+        secretariatMembers = result;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+      debugPrint('API Error: $e');
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return AppShell(
@@ -35,39 +70,3 @@ class SecretariatScreen extends StatelessWidget {
     );
   }
 }
-
-// Mockdata
-final secretariatMembers = [
-  Secretary(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Secretariat 1',
-    role: 'Sekretariatschef',
-    email: 'sm1@privateskoler.dk',
-    phoneNumber: '40 01 01 01',
-    responsibilityArea: 'Sekretariat \nKommunikation \nInteressevaretagelse \nKursusvirksomhed',
-  ),
-  Secretary(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Secretariat 2',
-    role: 'Sekretariatsmedarbejder',
-    email: 'sm2@privateskoler.dk',
-    phoneNumber: '40 01 01 02',
-    responsibilityArea: 'Sekretariat',
-  ),
-  Secretary(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Secretariat 3',
-    role: 'Sekretariatsmedarbejder',
-    email: 'sm3@privateskoler.dk',
-    phoneNumber: '40 01 01 03',
-    responsibilityArea: 'Sekretariat \nKommunikation',
-  ),
-  Secretary(
-    imageUrl: 'https://via.placeholder.com/800x400',
-    name: 'Secretariat 4',
-    role: 'Sekretariatsmedarbejder',
-    email: 'sm4@privateskoler.dk',
-    phoneNumber: '40 01 01 04',
-    responsibilityArea: 'Sekretariat',
-  ),
-];
