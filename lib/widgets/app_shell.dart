@@ -30,6 +30,7 @@ class AppShell extends StatelessWidget {
         ],
       ),
       drawer: Drawer(
+        width: MediaQuery.of(context).size.width * 0.7,
         child: SafeArea(
           child: ListView(
             padding: EdgeInsets.zero,

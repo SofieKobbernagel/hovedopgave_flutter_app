@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class SchoolCard extends StatelessWidget {
   final School school;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
   final Widget? trailing;
 
   //constructor
@@ -12,7 +12,7 @@ class SchoolCard extends StatelessWidget {
     super.key,
     //when creating a SchoolCard, you must provide a School object
     required this.school,
-    this.onTap,
+    required this.onTap,
     this.trailing,
   });
 
