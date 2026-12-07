@@ -7,9 +7,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final _denmarkBounds = LatLngBounds(
-  const LatLng(54.5, 8.0),
-  const LatLng(57.9, 12.8),
+ const LatLng(54.5, 8.0),
+ const LatLng(57.9, 16.0),
 );
+
 
 class SchoolMap extends StatelessWidget {
   final List<School> schools;
@@ -27,11 +28,14 @@ class SchoolMap extends StatelessWidget {
         //start settings
         initialCenter: const LatLng(56.1, 10.5),
         initialZoom: 6.4,
-        cameraConstraint: CameraConstraint.containCenter(
+        cameraConstraint: CameraConstraint.contain(
           bounds: _denmarkBounds,
         ),
         minZoom: 6.4,
         maxZoom: 18,
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
       ),
       children: [
         TileLayer(

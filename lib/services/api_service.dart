@@ -6,7 +6,7 @@ import '/models/employee_model.dart';
 import '/models/school_model.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://localhost:7240/api';
+  static const String baseUrl = 'http://xn--blboghovedopgave-eob.dk/api';
 
   // Generic helper to fetch and parse any list
   Future<List<T>> _getList<T>(
