@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:string_similarity/string_similarity.dart';
 import 'package:hovedopgave_flutter_app/services/api_service.dart';
 // Widgets
 import 'package:hovedopgave_flutter_app/widgets/app_shell.dart';
@@ -211,6 +212,25 @@ class _MyHomePageState extends State<MyHomePage> {
       postalCodeRange = const RangeValues(1000, 9999);
     });
   }
+
+  bool isFuzzyMatch(String text, String query, {double threshold = 0.4}) {
+    final cleanText = text.toLowerCase();
+    final cleanQuery = query.toLowerCase().trim();
+
+    if (cleanQuery.isEmpty) return true;
+    if (cleanText.contains(cleanQuery)) return true;
+
+    // Split both the school name and the search query into individual words
+    final textWords = cleanText.split(RegExp(r'[\s\-]+'));
+    final queryWords = cleanQuery.split(RegExp(r'[\s\-]+'));
+
+    // Every word in the search query must match at least one word in the school name
+    return queryWords.every((qWord) {
+      return textWords.any((tWord) =>
+          tWord.startsWith(qWord) || // Matches partial typing like "priv" -> "privatskole"
+          tWord.similarityTo(qWord) >= threshold); // Matches typos like "borep" -> "borup"
+    });
+  }
   
   // This method is rerun every time setState is called, for instance as done
   @override
@@ -247,9 +267,7 @@ class _MyHomePageState extends State<MyHomePage> {
           zipCode <= postalCodeRange.end;
       // Search matches when the school's name contains the text
       // entered in the search bar (case-insensitive)
-      final matchesSearch = school.name!.toLowerCase().contains(
-        searchQuery.toLowerCase(),
-      );
+      final matchesSearch = isFuzzyMatch(school.name!, searchQuery);
 
       // A school is included in the filtered list only if it passes
       // all active filters

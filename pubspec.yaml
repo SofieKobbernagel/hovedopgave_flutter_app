@@ -41,6 +41,7 @@ dependencies:
   flutter_map_marker_cluster: ^8.2.2
   latlong2: ^0.9.1
   http: ^1.6.0
+  string_similarity: ^2.2.0
 
 dev_dependencies:
   flutter_test:

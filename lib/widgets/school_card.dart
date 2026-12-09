@@ -53,6 +53,7 @@ class SchoolCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Text(school.name!, style: titleStyle)),
+                  const Icon(Icons.chevron_right, color: Color.fromRGBO(188, 49, 43, 1)),
                   ?trailing,
                 ],
               ),
