@@ -57,7 +57,6 @@ class SchoolMap extends StatelessWidget {
                 height: 40,
                 child: IconButton(
                   padding: EdgeInsets.zero,
-                  tooltip: school.name, //shows name when you hover
                   onPressed: () {
                     showDialog<void>(
                       context: context,
