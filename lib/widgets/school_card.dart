@@ -30,11 +30,10 @@ class SchoolCard extends StatelessWidget {
       color: const Color(0xFF535353),
     );
 
-   //trim the website string and check if it starts with "http://" or "https://"
+    //Remove whitespace from the website URL
     String? website = school.website?.trim();
-
     Uri? websiteUrl;
-
+    // Only create a URI if a website exists, and add https:// if needed
     if (website != null && website.isNotEmpty) {
       websiteUrl = Uri.parse(
         website.startsWith(RegExp(r'^https?://', caseSensitive: false))
