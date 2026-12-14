@@ -30,14 +30,18 @@ class SchoolCard extends StatelessWidget {
       color: const Color(0xFF535353),
     );
 
-    String website = school.website?.trim() ?? '';
-    //check if the website starts with "http://" or "https://",
-    //if not, add "https://" to the beginning of the website so link works
-    final websiteUrl = Uri.parse(
-      website.startsWith(RegExp(r'^https?://', caseSensitive: false))
-          ? website
-          : 'https://$website',
-    );
+   //trim the website string and check if it starts with "http://" or "https://"
+    String? website = school.website?.trim();
+
+    Uri? websiteUrl;
+
+    if (website != null && website.isNotEmpty) {
+      websiteUrl = Uri.parse(
+        website.startsWith(RegExp(r'^https?://', caseSensitive: false))
+            ? website
+            : 'https://$website',
+      );
+    }
 
     return Card(
       //adds space around the card
@@ -71,9 +75,11 @@ class SchoolCard extends StatelessWidget {
 
               //link to the school's website, opens in a new tab
               InkWell(
-                onTap: () async {
-                  await launchUrl(websiteUrl);
-                },
+                onTap: websiteUrl != null
+                    ? () async {
+                        await launchUrl(websiteUrl!);
+                      }
+                    : null,
                 child: Text(
                   school.website ?? '',
                   style: const TextStyle(color: Color(0xFFC00000)),
