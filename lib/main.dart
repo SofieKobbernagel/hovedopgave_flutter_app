@@ -213,14 +213,19 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  // Check if the school name matches the user's search query
+  // Threshold defines the minimum similarity score required (0.0 to 1.0)
   bool isFuzzyMatch(String text, String query, {double threshold = 0.4}) {
+    // Convert both strings to lowercase to make the search case-insensitive
+    // Also remove whitespace from the beginning and end of the query
     final cleanText = text.toLowerCase();
     final cleanQuery = query.toLowerCase().trim();
-
+    // Show all schools if the search field is empty
     if (cleanQuery.isEmpty) return true;
+    // Return true if the school name contains the exact search query
     if (cleanText.contains(cleanQuery)) return true;
 
-    // Split both the school name and the search query into individual words
+    // Split both the school name and the search query into individual words (at spaces and hyphens)
     final textWords = cleanText.split(RegExp(r'[\s\-]+'));
     final queryWords = cleanQuery.split(RegExp(r'[\s\-]+'));
 
