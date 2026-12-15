@@ -247,11 +247,9 @@ class _MyHomePageState extends State<MyHomePage> {
     } else if (errorMessage != null) {
       bodyContent = Center(child: Text('Error: $errorMessage'));
     }
-    
     // only active when exactly one of the options is selected.
     //If both are selected or both are unselected, all school types should be shown.
     final hasSchoolTypeFilter = isGrundskole != isGymnasial;
-
     // Create a new list containing only schools that match all active filters.
     final filteredSchools = schools.where((school) {
       // School type matches when:
@@ -273,7 +271,6 @@ class _MyHomePageState extends State<MyHomePage> {
       // Search matches when the school's name contains the text
       // entered in the search bar (case-insensitive)
       final matchesSearch = isFuzzyMatch(school.name!, searchQuery);
-
       // A school is included in the filtered list only if it passes
       // all active filters
       return matchesSchoolType &&
@@ -327,6 +324,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       iconSize: 40,
                       icon: const Icon(Icons.tune),
                       onPressed: () {
+                        // Copy the current filter values to the filter sheet
                         var sheetIsGrundskole = isGrundskole;
                         var sheetIsGymnasial = isGymnasial;
                         var sheetSelectedRegions = {...selectedRegions};
@@ -336,6 +334,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           context: context,
                           isScrollControlled: true,
                           builder: (context) {
+                            // Allows the filter sheet to update its own UI
                             return StatefulBuilder(
                               builder: (context, setSheetState) {
                                 return FilterSheet(
@@ -343,6 +342,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                   isGymnasial: sheetIsGymnasial,
                                   selectedRegions: sheetSelectedRegions,
                                   postalCodeRange: sheetPostalCodeRange,
+                                  // Update both the filter sheet and main page
                                   onGrundskoleChanged: (value) {
                                     setSheetState(
                                       () => sheetIsGrundskole = value,
@@ -377,6 +377,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                     setState(() => postalCodeRange = value);
                                   },
                                   onReset: () {
+                                    // Reset the filter sheet's local values
                                     setSheetState(() {
                                       sheetIsGrundskole = false;
                                       sheetIsGymnasial = false;
@@ -386,6 +387,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                         9999,
                                       );
                                     });
+                                    // Reset the filters on the main page
                                     _resetFilters();
                                   },
                                 );
